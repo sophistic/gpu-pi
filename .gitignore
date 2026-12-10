@@ -1,0 +1,7 @@
+pi
+test_bn
+test_series
+test_newton
+test_radix
+*.o
+.DS_Store

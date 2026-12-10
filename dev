@@ -1,0 +1,8 @@
+#!/bin/sh
+# Copy this folder to a remote GPU machine and run a command there, for example:
+#   POD="ssh root@my-gpu-box" ./dev 'make test'
+# POD is the command that runs a shell command on the remote machine.
+here=$(cd "$(dirname "$0")" && pwd)
+: "${POD:=$here/../pod}"
+COPYFILE_DISABLE=1 tar -C "$here/.." --no-xattrs -cf - --exclude='*.o' --exclude='.git' "$(basename "$here")" | $POD 'mkdir -p /root/rig && tar -C /root/rig -xf - 2>/dev/null' || exit 1
+exec $POD "cd /root/rig/$(basename "$here") && export PATH=/usr/local/cuda/bin:\$PATH PI_STATUS_FILE=/root/rig/live.json && $*"
